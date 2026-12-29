@@ -116,6 +116,12 @@ def test_forged_cookies_are_rejected(env: Env, cookie: str) -> None:
     assert client.get("/api/admin/orders").status_code == 401
 
 
+def test_oversized_cookie_expiry_is_rejected(env: Env) -> None:
+    client = anonymous(env)
+    client.cookies.set("order_admin_session", "9" * 5000 + ".sig")
+    assert client.get("/api/admin/orders").status_code == 401
+
+
 def test_expired_cookies_are_rejected(env: Env) -> None:
     client = anonymous(env)
     client.cookies.set("order_admin_session", "1.signature")

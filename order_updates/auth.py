@@ -59,7 +59,7 @@ class AdminAuth:
         if not self.required:
             return True
         expires, _, signature = (request.cookies.get(SESSION_COOKIE) or "").partition(".")
-        if not expires.isdigit() or not signature:
+        if not expires.isascii() or not expires.isdigit() or len(expires) > 20 or not signature:
             return False
         return int(expires) > self._clock() and hmac.compare_digest(signature.encode(), self._sign(expires).encode())
 
